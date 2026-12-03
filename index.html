@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stride: Move like you mean it</title>
+<meta name="description" content="Stride sneakers. Engineered for everyday miles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F5F0;
+    --paper: #FFFFFF;
+    --ink: #1A211D;
+    --muted: #6B736E;
+    --line: #DAD9D2;
+    --strip: #E8EEE3;
+    --accent: #D9663F;
+    --lime: #D4F03C;
+    --danger: #B3321C;
+    --display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --body: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--body);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; }
+  img, svg { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+  /* ---------- header ---------- */
+  .site-header {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 96px; }
+  .logo { display: inline-flex; align-items: center; gap: 14px; font-family: var(--display); font-weight: 600; font-size: 32px; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
+  .logo svg { width: 26px; height: 26px; }
+  .cart-btn { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+  .cart-btn:hover { background: rgba(26,33,29,.06); }
+  .cart-btn svg { width: 26px; height: 26px; }
+  .cart-count {
+    position: absolute; top: 2px; right: 0;
+    min-width: 22px; height: 22px; padding: 0 5px;
+    display: grid; place-items: center;
+    background: var(--lime); color: var(--ink);
+    font-size: 12px; font-weight: 700; border-radius: 11px;
+  }
+  .cart-count.bump { animation: bump .35s ease; }
+  @keyframes bump { 50% { transform: scale(1.3); } }
+
+  /* ---------- demo setup ---------- */
+  .setup { background: var(--strip); border-bottom: 1px solid var(--line); }
+  .setup .wrap { display: grid; grid-template-columns: 230px 1fr 1fr 1.1fr; gap: 28px; align-items: end; padding-block: 22px; }
+  .setup-title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; align-self: center; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #3C4540; margin-bottom: 4px; }
+  .field input {
+    width: 100%; padding: 6px 0 8px;
+    background: transparent; border: 0; border-bottom: 1.5px solid var(--ink);
+    font-size: 17px; outline: none;
+  }
+  .field input::placeholder { color: #98A09B; }
+  .field input:focus-visible { border-bottom-color: var(--accent); box-shadow: 0 1.5px 0 var(--accent); }
+  .field.invalid input { border-bottom-color: var(--danger); }
+  .field.shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+  .setup-msg { font-size: 14px; color: var(--muted); min-height: 42px; align-self: center; }
+  .setup-msg.error { color: var(--danger); }
+
+  /* ---------- hero ---------- */
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; padding-block: 68px 96px; }
+  .eyebrow { display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #4D5651; }
+  .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--accent); }
+  .hero h1 {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(48px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.035em;
+    margin: 22px 0 26px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lede { font-size: 19px; color: var(--muted); max-width: 30ch; }
+  .btn-dark {
+    display: inline-flex; align-items: center; gap: 18px;
+    margin-top: 36px; padding: 20px 28px;
+    background: var(--ink); color: #fff;
+    font-weight: 700; font-size: 16px; text-decoration: none;
+    transition: transform .2s ease, background .2s ease;
+  }
+  .btn-dark:hover { background: #000; transform: translateX(3px); }
+  .btn-dark svg { width: 18px; height: 18px; }
+  .hero-note { margin-top: 30px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B736E; max-width: 32ch; }
+  .hero-art { position: relative; aspect-ratio: 600 / 438; background: #B00000; overflow: hidden; }
+  .hero-art svg, .hero-art img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-badge {
+    position: absolute; right: 18px; bottom: 18px;
+    background: #fff; padding: 9px 14px;
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  }
+
+  /* ---------- products ---------- */
+  .shop { background: var(--paper); padding-block: 64px 120px; }
+  .shop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 26px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .shop-head h2 { font-family: var(--display); font-weight: 500; font-size: 34px; letter-spacing: -0.02em; }
+  .shop-head span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 52px 28px; }
+  .card-media { position: relative; aspect-ratio: 375 / 330; overflow: hidden; background: #ddd; }
+  .card-media svg, .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .card:hover .card-media svg, .card:hover .card-media img { transform: scale(1.04); }
+  .tag { position: absolute; top: 14px; left: 14px; background: #fff; padding: 6px 11px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 20px; }
+  .card h3 { font-family: var(--display); font-weight: 500; font-size: 21px; letter-spacing: -0.01em; }
+  .price { font-family: var(--display); font-weight: 600; font-size: 17px; white-space: nowrap; }
+  .card p { margin-top: 6px; font-size: 14px; color: var(--muted); }
+  .add {
+    width: 100%; margin-top: 20px; padding: 17px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--line); background: #fff;
+    font-size: 14px; font-weight: 700;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .add svg { width: 18px; height: 18px; }
+  .add:hover { border-color: var(--ink); }
+  .add.added { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+
+  /* ---------- footer ---------- */
+  .site-footer { background: var(--ink); color: #E8ECE9; }
+  .site-footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 52px; font-size: 14px; }
+  .reset { color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---------- cart drawer ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(15,20,17,.45); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 40; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+    width: min(420px, 100%); background: var(--paper);
+    display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .3s ease; visibility: hidden;
+  }
+  .drawer.open { transform: none; visibility: visible; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { font-family: var(--display); font-weight: 600; font-size: 22px; }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
+  .icon-btn:hover { background: rgba(26,33,29,.07); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 8px 24px; }
+  .empty { padding: 48px 0; color: var(--muted); text-align: center; }
+  .line { display: grid; grid-template-columns: 76px 1fr auto; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .line-thumb { width: 76px; height: 68px; overflow: hidden; background: #ddd; }
+  .line-thumb svg, .line-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .line-name { font-family: var(--display); font-weight: 500; font-size: 16px; }
+  .line-price { font-size: 14px; color: var(--muted); }
+  .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); margin-top: 8px; }
+  .qty button { width: 30px; height: 30px; font-size: 16px; }
+  .qty button:hover { background: var(--strip); }
+  .qty span { min-width: 28px; text-align: center; font-size: 14px; font-weight: 600; }
+  .line-remove { font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .drawer-foot { padding: 22px 24px 28px; border-top: 1px solid var(--line); }
+  .subtotal { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; margin-bottom: 16px; }
+  .checkout { width: 100%; padding: 18px; background: var(--ink); color: #fff; font-weight: 700; }
+  .checkout:hover { background: #000; }
+  .checkout:disabled { background: #B9BEBB; cursor: not-allowed; }
+
+  /* ---------- status + toast ---------- */
+  .stack { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 32px); pointer-events: none; }
+  .pill {
+    display: none; align-items: center; gap: 12px;
+    padding: 12px 18px; background: var(--ink); color: #fff;
+    border-radius: 999px; font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 28px rgba(0,0,0,.22); pointer-events: auto;
+  }
+  .pill.show { display: inline-flex; }
+  .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lime); flex: none; }
+  .pill.sending .dot { animation: pulse 1s infinite; }
+  .pill.fail .dot { background: #FF7A5C; }
+  .pill button { color: var(--lime); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .setup .wrap { grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+    .setup-title, .setup-msg { grid-column: 1 / -1; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 44px; padding-block: 44px 64px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 40px 20px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 32px); }
+    .site-header .wrap { height: 72px; }
+    .logo { font-size: 26px; }
+    .setup .wrap { grid-template-columns: 1fr; }
+    .shop { padding-block: 44px 72px; }
+    .shop-head h2 { font-size: 26px; }
+    .shop-head span { display: none; }
+    .grid { gap: 32px 12px; }
+    .card h3 { font-size: 16px; }
+    .card-row { flex-direction: column; gap: 2px; margin-top: 14px; }
+    .price { font-size: 15px; }
+    .card p { font-size: 13px; }
+    .add { padding: 14px; margin-top: 14px; }
+    .tag { top: 8px; left: 8px; font-size: 10px; padding: 5px 8px; }
+    .site-footer .wrap { flex-direction: column; align-items: flex-start; padding-block: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Stride home">
+      <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 4 5 22M20 4 15 22"/></svg>
+      stride
+    </a>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart, 0 items">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke-linecap="round"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="setup" aria-label="Demo setup">
+  <div class="wrap">
+    <div class="setup-title">Demo setup</div>
+    <div class="field" id="nameField">
+      <label for="custName">Customer name</label>
+      <input id="custName" type="text" placeholder="Your name" autocomplete="name">
+    </div>
+    <div class="field" id="phoneField">
+      <label for="custPhone">WhatsApp number</label>
+      <input id="custPhone" type="tel" inputmode="numeric" placeholder="919876543210" autocomplete="tel">
+    </div>
+    <p class="setup-msg" id="setupMsg">The message will be sent to this number. Include the country code.</p>
+  </div>
+</section>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">A better kind of everyday</div>
+        <h1>Move like<br>you <em>mean it.</em></h1>
+        <p class="lede">Engineered for everyday miles. Designed to make every arrival count.</p>
+        <a class="btn-dark" href="#shop">Shop the rotation
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg>
+        </a>
+        <p class="hero-note">Considered design · made for the long way</p>
+      </div>
+      <div class="hero-art" id="heroArt">
+        <span class="hero-badge">Stride / Form 01</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="wrap">
+      <div class="shop-head">
+        <h2>The daily rotation</h2>
+        <span>Six considered forms / 2026</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Stride © 2026 · Better miles, one step at a time.</span>
+    <button class="reset" id="resetBtn" type="button">Reset demo</button>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your cart" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your cart</h2>
+    <button class="icon-btn" id="closeCart" aria-label="Close cart">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="subtotal"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+    <button class="checkout" id="checkoutBtn" disabled>Checkout</button>
+  </div>
+</aside>
+
+<div class="stack" aria-live="polite">
+  <div class="pill" id="status"><span class="dot"></span><span id="statusText"></span></div>
+  <div class="pill" id="toast"><span class="dot"></span><span id="toastText"></span></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Products.
+     `image` is optional. Paste a photo URL (for example from Unsplash)
+     to replace the built-in illustration for that product.
+     ------------------------------------------------------------------ */
+  var PRODUCTS = [
+    { id: 'field-runner-04', name: 'The Field Runner 04', price: 4998, tag: 'Best seller',     desc: 'Cushioned daily miles, with a little more spring.', image: '',
+      art: { bg: '#C8102E', upper: '#7A1020', sole: '#F1E6F2', accent: '#FFFFFF', lace: '#3B0A12' } },
+    { id: 'studio-pace-knit', name: 'Studio Pace Knit', price: 5490, tag: 'Lightweight',     desc: 'An airy knit upper for unhurried mornings.', image: '',
+      art: { bg: '#D9D7D2', upper: '#F2F0EB', sole: '#F4A07A', accent: '#EE5A36', lace: '#EE5A36' } },
+    { id: 'terrain-low', name: 'Terrain Low', price: 6200, tag: 'New form',                   desc: 'Grounded grip and a quietly versatile profile.', image: '',
+      art: { bg: '#40566E', upper: '#15171C', sole: '#EDE8E0', accent: '#C8102E', lace: '#EDE8E0' } },
+    { id: 'trackline-02', name: 'Trackline 02', price: 4790, tag: 'Archive inspired',       desc: 'A low-profile classic, refreshed for right now.', image: '',
+      art: { bg: '#121212', upper: '#F4F4F2', sole: '#E2E0DB', accent: '#1A1A1A', lace: '#CFCDC8' } },
+    { id: 'sprint-form', name: 'Sprint Form', price: 5890, tag: 'Responsive sole',          desc: 'A faster feel for days that don\u2019t slow down.', image: '',
+      art: { bg: '#CDCDCD', upper: '#2B2B2D', sole: '#F6F6F6', accent: '#E0412F', lace: '#F6F6F6' } },
+    { id: 'daily-motion', name: 'Daily Motion', price: 4450, tag: 'Easy essential',         desc: 'The pair you reach for before you think.', image: '',
+      art: { bg: '#F6A800', upper: '#7B1E2E', sole: '#FAF7F2', accent: '#FAF7F2', lace: '#F3DADF' } }
+  ];
+  var HERO_ART = { bg: '#B00000', upper: '#7A1020', sole: '#D4F03C', accent: '#D4F03C', lace: '#2B0508' };
+  var HERO_IMAGE = '';
+
+  /* ---------- helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var rupee = function (n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); };
+  var byId = function (id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; };
+
+  function sneakerSVG(a, label) {
+    return '' +
+    '<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="400" height="260" fill="' + a.bg + '"/>' +
+      '<ellipse cx="205" cy="228" rx="150" ry="11" fill="#000" opacity=".2"/>' +
+      '<g transform="rotate(-6 200 130)">' +
+        '<path d="M30 184 H386 V190 C386 208 372 222 338 222 H64 C44 222 30 212 30 196 Z" fill="' + a.sole + '"/>' +
+        '<path d="M30 196 C30 212 44 222 64 222 H338 C372 222 386 208 386 190 V186 H30 Z" fill="#000" opacity=".08"/>' +
+        '<path d="M36 184 L42 96 C43 84 52 78 64 80 L96 86 C108 88 112 100 124 108 C150 126 186 128 214 120 L236 112 C250 108 262 112 274 122 C312 150 374 152 386 184 Z" fill="' + a.upper + '"/>' +
+        '<path d="M96 86 C104 70 118 66 130 76 L142 102 C124 102 108 98 96 86 Z" fill="#000" opacity=".18"/>' +
+        '<path d="M112 172 C152 150 206 140 262 134" fill="none" stroke="' + a.accent + '" stroke-width="15" stroke-linecap="round"/>' +
+        '<path d="M140 110 l24 13 M162 108 l24 13 M184 108 l24 12 M206 108 l22 10" fill="none" stroke="' + a.lace + '" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M40 150 C46 164 54 172 66 176" fill="none" stroke="#000" stroke-width="3" opacity=".12" stroke-linecap="round"/>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function mediaFor(p) {
+    if (p.image) return '<img src="' + p.image + '" alt="' + p.name + '" loading="lazy">';
+    return sneakerSVG(p.art, p.name);
+  }
+
+  /* ---------- render ---------- */
+  var PLUS = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>';
+
+  $('heroArt').insertAdjacentHTML('afterbegin',
+    HERO_IMAGE ? '<img src="' + HERO_IMAGE + '" alt="Stride Form 01 sneaker">' : sneakerSVG(HERO_ART, 'Stride Form 01 sneaker'));
+
+  $('grid').innerHTML = PRODUCTS.map(function (p) {
+    return '<article class="card">' +
+      '<div class="card-media">' + mediaFor(p) + '<span class="tag">' + p.tag + '</span></div>' +
+      '<div class="card-row"><h3>' + p.name + '</h3><span class="price">' + rupee(p.price) + '</span></div>' +
+      '<p>' + p.desc + '</p>' +
+      '<button class="add" data-id="' + p.id + '"><span class="add-label">Add to cart</span>' + PLUS + '</button>' +
+    '</article>';
+  }).join('');
+
+  /* ---------- state (memory only) ---------- */
+  var cart = [];          // [{id, qty}]
+  var triggered = false;  // true after the first successful add
+
+  function totals() {
+    var count = 0, sum = 0;
+    cart.forEach(function (l) { count += l.qty; sum += l.qty * byId(l.id).price; });
+    return { count: count, sum: sum };
+  }
+
+  function renderCart() {
+    var t = totals();
+    $('cartCount').textContent = t.count;
+    $('cartBtn').setAttribute('aria-label', 'Open cart, ' + t.count + (t.count === 1 ? ' item' : ' items'));
+    $('subtotal').textContent = rupee(t.sum);
+    $('checkoutBtn').disabled = t.count === 0;
+
+    if (!cart.length) {
+      $('drawerBody').innerHTML = '<p class="empty">Your cart is empty. Add a pair to get started.</p>';
+      return;
+    }
+    $('drawerBody').innerHTML = cart.map(function (l) {
+      var p = byId(l.id);
+      return '<div class="line">' +
+        '<div class="line-thumb">' + mediaFor(p) + '</div>' +
+        '<div><div class="line-name">' + p.name + '</div><div class="line-price">' + rupee(p.price) + '</div>' +
+          '<div class="qty"><button data-act="dec" data-id="' + p.id + '" aria-label="Decrease quantity">\u2212</button><span>' + l.qty + '</span><button data-act="inc" data-id="' + p.id + '" aria-label="Increase quantity">+</button></div></div>' +
+        '<button class="line-remove" data-act="rm" data-id="' + p.id + '">Remove</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- drawer ---------- */
+  var lastFocus = null;
+  function openCart() {
+    lastFocus = document.activeElement;
+    $('drawer').classList.add('open'); $('scrim').classList.add('open');
+    $('drawer').setAttribute('aria-hidden', 'false');
+    $('closeCart').focus();
+  }
+  function closeCart() {
+    $('drawer').classList.remove('open'); $('scrim').classList.remove('open');
+    $('drawer').setAttribute('aria-hidden', 'true');
+    if (lastFocus) lastFocus.focus();
+  }
+  $('cartBtn').addEventListener('click', openCart);
+  $('closeCart').addEventListener('click', closeCart);
+  $('scrim').addEventListener('click', closeCart);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCart(); });
+
+  $('drawerBody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var line = cart.filter(function (l) { return l.id === b.dataset.id; })[0]; if (!line) return;
+    if (b.dataset.act === 'inc') line.qty++;
+    if (b.dataset.act === 'dec') line.qty--;
+    if (b.dataset.act === 'rm') line.qty = 0;
+    cart = cart.filter(function (l) { return l.qty > 0; });
+    renderCart();
+  });
+
+  /* ---------- toast + status ---------- */
+  var toastTimer;
+  function toast(msg) {
+    $('toastText').textContent = msg;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 2800);
+  }
+  function setStatus(kind, html) {
+    var s = $('status');
+    s.className = 'pill show ' + kind;
+    $('statusText').innerHTML = html;
+  }
+  function hideStatus() { $('status').className = 'pill'; }
+
+  $('checkoutBtn').addEventListener('click', function () {
+    toast('This is a demo store. Checkout is not connected.');
+  });
+
+  /* ---------- validation ---------- */
+  function readSetup() {
+    return {
+      name: $('custName').value.trim(),
+      phone: $('custPhone').value.replace(/\D/g, '')
+    };
+  }
+  function flag(fieldId, bad) {
+    var f = $(fieldId);
+    f.classList.toggle('invalid', bad);
+    if (bad) {
+      f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    }
+  }
+  function validate() {
+    var v = readSetup();
+    var nameBad = v.name.length === 0;
+    var phoneBad = v.phone.length < 10 || v.phone.length > 15;
+    flag('nameField', nameBad);
+    flag('phoneField', phoneBad);
+    var msg = $('setupMsg');
+    if (nameBad || phoneBad) {
+      msg.textContent = 'Enter a name and a valid WhatsApp number (10\u201315 digits).';
+      msg.classList.add('error');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      (nameBad ? $('custName') : $('custPhone')).focus({ preventScroll: true });
+      return null;
+    }
+    msg.textContent = 'The message will be sent to this number. Include the country code.';
+    msg.classList.remove('error');
+    return v;
+  }
+  ['custName', 'custPhone'].forEach(function (id) {
+    $(id).addEventListener('input', function () { $(id).parentElement.classList.remove('invalid'); });
+  });
+
+  /* ---------- trigger ---------- */
+  function sendTrigger() {
+    var v = readSetup();
+    var t = totals();
+    var names = cart.map(function (l) { return byId(l.id).name; }).join(', ');
+
+    setStatus('sending', 'Sending message\u2026');
+    return fetch('/api/trigger', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: v.name,
+        phone: v.phone,
+        variables: {
+          cart_items: names,
+          cart_total: rupee(t.sum),
+          cart_link: window.location.href
+        }
+      })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Could not send the message');
+        setStatus('ok', 'Message sent. Check your WhatsApp.');
+        setTimeout(hideStatus, 6000);
+      });
+    }).catch(function (err) {
+      setStatus('fail', (err.message || 'Could not send the message') + ' <button type="button" id="retryBtn">Try again</button>');
+      var r = $('retryBtn'); if (r) r.addEventListener('click', sendTrigger);
+    });
+  }
+
+  /* ---------- add to cart ---------- */
+  $('grid').addEventListener('click', function (e) {
+    var btn = e.target.closest('.add'); if (!btn) return;
+
+    // Do not add anything until the demo setup is valid.
+    if (!validate()) return;
+
+    var id = btn.dataset.id;
+    var line = cart.filter(function (l) { return l.id === id; })[0];
+    if (line) line.qty++; else cart.push({ id: id, qty: 1 });
+    renderCart();
+
+    var c = $('cartCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+
+    var label = btn.querySelector('.add-label');
+    btn.classList.add('added'); label.textContent = 'Added';
+    setTimeout(function () { btn.classList.remove('added'); label.textContent = 'Add to cart'; }, 1200);
+
+    // Fire the WhatsApp flow only on the first successful add.
+    if (!triggered) {
+      triggered = true;
+      sendTrigger();
+    }
+  });
+
+  /* ---------- reset ---------- */
+  $('resetBtn').addEventListener('click', function () {
+    cart = [];
+    triggered = false;
+    renderCart();
+    hideStatus();
+    closeCart();
+    toast('Demo reset. Add a pair to run it again.');
+  });
+
+  renderCart();
+})();
+</script>
+</body>
+</html>
